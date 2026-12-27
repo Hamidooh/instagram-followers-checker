@@ -45,6 +45,7 @@ h3 { font-size: 1.1rem; letter-spacing: -.02em; }
 .mode-field select { width: 100%; }
 .lookup-panel { margin-bottom: 1.25rem; }
 .lookup-layout { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 1.4rem; align-items: start; }
+.lookup-layout > :first-child { position: sticky; top: 1rem; }
 .lookup-form { display: grid; gap: .35rem; max-width: 36rem; }
 .lookup-form label { color: var(--muted); font-size: .85rem; }
 .lookup-controls { display: flex; gap: .65rem; flex-wrap: wrap; }
@@ -74,7 +75,8 @@ h3 { font-size: 1.1rem; letter-spacing: -.02em; }
 .profile-edit-form { display: grid; gap: .65rem; margin-top: .75rem; }
 .profile-edit-form label { display: grid; gap: .2rem; min-width: 0; font-size: .8rem; color: #d3e0e4; }
 .profile-edit-form input, .profile-edit-form textarea { width: 100%; min-width: 0; color: #f2f7f8; background: #222f35; border: 1px solid #53636b; border-radius: .4rem; padding: .4rem; font: inherit; }
-.profile-edit-form input[type=file] { font-size: .75rem; }
+.profile-edit-form input[type=file] { font-size: .75rem; color: #d3e0e4; }
+.profile-edit-form input[type=file]::file-selector-button { background: #31434b; color: #f2f7f8; border-color: #53636b; }
 .profile-edit-form small, #profile-edit-status { color: #c4d5dc; font-size: .8rem; }
 .edit-counts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; }
 .file-field { display: grid; gap: .4rem; padding: .85rem; border: 1px solid var(--line); border-radius: .75rem; font-weight: 650; min-width: 0; }
@@ -116,6 +118,7 @@ footer { text-align: center; margin-top: 1.5rem; }
 @media (max-width: 48rem) {
   .dashboard-grid { grid-template-columns: 1fr; }
   .lookup-layout { grid-template-columns: 1fr; }
+  .lookup-layout > :first-child { position: static; }
 }
 @media (max-width: 34rem) {
   .inputs { grid-template-columns: 1fr; }
