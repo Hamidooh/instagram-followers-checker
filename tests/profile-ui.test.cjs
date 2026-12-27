@@ -25,6 +25,8 @@ function createPage() {
     replaceChildren() {}
     append() {}
     reset() {}
+    focus() { this.focused = true; }
+    scrollIntoView() { this.scrolled = true; }
     dispatch(type) {
       return this.listeners[type]({ preventDefault: function () {} });
     }
@@ -74,4 +76,26 @@ test("profile relationship reflects imported sample lists", function () {
   page.get("lookup-name").value = "sample_dune";
   page.get("lookup-form").dispatch("submit");
   assert.equal(page.get("profile-match").textContent, "In your non-followers list.");
+});
+
+test("overview cards open lists or guide users to import", function () {
+  const page = createPage();
+  page.get("card-followers").dispatch("click");
+  assert.equal(page.get("import-panel").scrolled, true);
+  page.get("demo").dispatch("click");
+  page.get("card-following").dispatch("click");
+  assert.equal(page.get("accounts-panel").scrolled, true);
+  assert.equal(page.get("show-following").focused, true);
+  assert.match(page.get("list-status").textContent, /4 matching accounts/);
+});
+
+test("profile tiles open the relevant local editor", function () {
+  const page = createPage();
+  page.get("lookup-name").value = "alice";
+  page.get("lookup-form").dispatch("submit");
+  page.get("edit-tile-followers").dispatch("click");
+  assert.equal(page.get("profile-editor").open, true);
+  assert.equal(page.get("edit-followers").focused, true);
+  page.get("edit-avatar").dispatch("click");
+  assert.equal(page.get("edit-photo").focused, true);
 });

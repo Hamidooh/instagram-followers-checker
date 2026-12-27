@@ -15,6 +15,8 @@ A local browser tool for comparing your own Instagram follower and following exp
 
 The Overview dashboard includes an Audience insights panel. Its follow-back rate is the percentage of unique accounts you follow that also appear in your followers list.
 
+Select an overview card to open its account list. Select an account username to open its profile preview. In the preview, select the photo or a count to focus the local editor, or copy the username.
+
 ## Results and limitations
 
 - Followers and Following count unique usernames, ignoring case.

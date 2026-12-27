@@ -29,6 +29,8 @@
 
   function renderList() {
     element("show-followers").setAttribute("aria-pressed", String(active === "followers"));
+    element("show-following").setAttribute("aria-pressed", String(active === "following"));
+    element("show-following").disabled = !results || !results.following;
     element("show-nonfollowers").setAttribute("aria-pressed", String(active === "nonfollowers"));
     search.disabled = order.disabled = !results;
     list.replaceChildren();
@@ -44,8 +46,16 @@
     const fragment = document.createDocumentFragment();
     for (const item of ordered.slice(0, visible)) {
       const row = document.createElement("li");
-      const name = document.createElement("span");
+      const name = document.createElement("button");
+      name.type = "button";
+      name.className = "account-link";
       name.textContent = "@" + item.username;
+      name.addEventListener("click", function () {
+        lookupName.value = item.username;
+        showProfile(item.username);
+        element("lookup-panel").scrollIntoView({ block: "start" });
+        lookupName.focus({ preventScroll: true });
+      });
       row.append(name);
       if (item.timestamp !== null) {
         const date = document.createElement("time");
@@ -75,8 +85,12 @@
   function setResults(value) {
     results = value;
     visible = 100;
+    if (!value || !value.following) {
+      if (active === "following") active = "followers";
+    }
     for (const key of ["followers", "following", "nonfollowers"]) {
       element(key + "-count").textContent = value && value[key] ? value[key].length.toLocaleString() : "—";
+      element("card-action-" + key).textContent = value && value[key] ? "View accounts →" : "Import to view →";
     }
     if (currentProfile) renderProfile();
     const summary = value ? api.followBackSummary(value) : null;
@@ -162,11 +176,15 @@
       showInvalidUsername();
       return;
     }
+    showProfile(name);
+  });
+
+  function showProfile(name) {
     currentProfile = name;
     populateProfileEditor();
     renderProfile();
     lookupResult.textContent = "Preview displayed for @" + name + ".";
-  });
+  }
 
   function showInvalidUsername() {
     currentProfile = null;
@@ -204,6 +222,7 @@
       : match.nonfollower ? "In your non-followers list."
       : "Not found in your imported lists.";
     element("profile-link").href = "https://www.instagram.com/" + currentProfile + "/";
+    element("profile-action-status").textContent = "";
   }
 
   function populateProfileEditor() {
@@ -244,6 +263,47 @@
     renderProfile();
   });
 
+  function openProfileEditor(field) {
+    if (!currentProfile) return;
+    element("profile-editor").open = true;
+    element("edit-" + field).focus();
+  }
+
+  element("edit-avatar").addEventListener("click", function () { openProfileEditor("photo"); });
+  for (const field of ["posts", "followers", "following"]) {
+    element("edit-tile-" + field).addEventListener("click", function () { openProfileEditor(field); });
+  }
+  element("copy-username").addEventListener("click", async function () {
+    if (!currentProfile) return;
+    const name = currentProfile;
+    try {
+      await navigator.clipboard.writeText("@" + name);
+      if (currentProfile === name) element("profile-action-status").textContent = "Username copied.";
+    } catch {
+      if (currentProfile === name) element("profile-action-status").textContent = "Copy unavailable. Select the username to copy it.";
+    }
+  });
+
+  function openAccountList(key) {
+    if (!results || !results[key]) {
+      message(key === "following" && results
+        ? "Use Compare followers and following to view the following list."
+        : "Import lists or try sample data to view accounts.", false);
+      element("import-panel").scrollIntoView({ block: "start" });
+      element("import-mode").focus({ preventScroll: true });
+      return;
+    }
+    active = key;
+    visible = 100;
+    search.value = "";
+    renderList();
+    element("accounts-panel").scrollIntoView({ block: "start" });
+    element("show-" + key).focus({ preventScroll: true });
+  }
+  for (const key of ["followers", "following", "nonfollowers"]) {
+    element("card-" + key).addEventListener("click", function () { openAccountList(key); });
+  }
+
   element("clear").addEventListener("click", function () {
     form.reset();
     syncMode();
@@ -272,7 +332,7 @@
     setResults(api.compare([followers], [following]));
     message("Showing fictional sample data.", false);
   });
-  for (const key of ["followers", "nonfollowers"]) {
+  for (const key of ["followers", "following", "nonfollowers"]) {
     element("show-" + key).addEventListener("click", function () {
       active = key;
       visible = 100;
