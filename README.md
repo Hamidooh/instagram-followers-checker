@@ -11,10 +11,13 @@ A local browser tool for comparing your own Instagram follower and following exp
 
 **Try sample data** opens a fictional example. **Clear** removes the displayed results and selected files.
 
+The Overview dashboard includes an Audience insights panel. Its follow-back rate is the percentage of unique accounts you follow that also appear in your followers list.
+
 ## Results and limitations
 
 - Followers and Following count unique usernames, ignoring case.
 - Non-followers are accounts in Following that are absent from Followers.
+- The follow-back rate is unavailable when the following list is empty.
 - Latest and oldest use timestamps included in the files. For non-followers, this is the timestamp from the following list. Entries without timestamps appear last.
 - Counts depend on the completeness and freshness of the selected exports. Include every split file and use exports from the same account. The tool cannot verify that an export is complete or that files belong to the same account.
 - The tool does not retrieve restricted lists, connect to Instagram, or provide live account counts.

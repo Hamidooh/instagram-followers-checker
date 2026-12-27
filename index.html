@@ -3,21 +3,41 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Instagram Followers Checker</title>
+  <title>Followcheck · Instagram Audience Overview</title>
   <link rel="stylesheet" href="src/styles/main.css">
   <script src="src/data/compare.js" defer></script>
   <script src="src/scripts/app.js" defer></script>
 </head>
 <body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">◎</span> Followcheck</div>
+      <span class="local-badge"><span aria-hidden="true"></span> Local data</span>
+    </div>
+  </header>
   <main class="app">
-    <header class="hero">
-      <p class="eyebrow">Instagram · Local checker</p>
-      <h1>Followers &amp; Non-Followers</h1>
-      <p class="subtitle">Compare your own exported lists privately in your browser.</p>
-    </header>
-    <section class="panel" aria-labelledby="import-title">
+    <section class="overview" aria-labelledby="overview-title">
+      <p class="eyebrow">Instagram dashboard</p>
+      <h1 id="overview-title">Account overview</h1>
+      <p class="subtitle">Explore your followers and see who follows you back.</p>
+      <div class="stats">
+        <div class="stat">
+          <span class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5"/></svg></span>
+          <span class="stat-label">Followers</span><strong id="followers-count">—</strong>
+        </div>
+        <div class="stat">
+          <span class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><path d="M2 20v-2a6 6 0 0 1 12 0v2m4-12v8m-4-4h8"/></svg></span>
+          <span class="stat-label">Following</span><strong id="following-count">—</strong>
+        </div>
+        <div class="stat">
+          <span class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 8h16l-4-4m4 4-4 4M21 16H5l4-4m-4 4 4 4"/></svg></span>
+          <span class="stat-label">Non-followers</span><strong id="nonfollowers-count">—</strong>
+        </div>
+      </div>
+    </section>
+    <section class="panel import-panel" aria-labelledby="import-title">
       <h2 id="import-title">Import lists</h2>
-      <p>Choose the JSON files from your Instagram data export. Include every followers and following file for accurate counts.</p>
+      <p class="hint">Select all follower and following JSON files from your Instagram export.</p>
       <form id="import-form">
         <div class="inputs">
           <label class="file-field">Followers files
@@ -37,33 +57,41 @@
       </form>
       <p id="status" role="status" aria-live="polite"></p>
     </section>
-    <section class="panel" aria-labelledby="results-title">
-      <h2 id="results-title">Results</h2>
-      <div class="stats">
-        <div class="stat"><span>Followers</span><strong id="followers-count">—</strong></div>
-        <div class="stat"><span>Following</span><strong id="following-count">—</strong></div>
-        <div class="stat"><span>Non-followers</span><strong id="nonfollowers-count">—</strong></div>
-      </div>
-      <p class="hint">Non-followers are accounts you follow that do not appear in your followers list.</p>
-      <div class="controls">
+    <div class="dashboard-grid">
+      <section class="panel account-panel" aria-labelledby="accounts-title">
+        <h2 id="accounts-title">Accounts</h2>
+        <p class="hint">Non-followers are accounts you follow that do not appear in your followers list.</p>
         <div class="tabs" aria-label="List to display">
           <button type="button" id="show-followers" class="secondary" aria-pressed="true">Followers</button>
           <button type="button" id="show-nonfollowers" class="secondary" aria-pressed="false">Non-followers</button>
         </div>
-        <label>Search <input id="search" type="search" placeholder="Username" disabled></label>
-        <label>Order
-          <select id="order" disabled>
-            <option value="newest">Latest to oldest</option>
-            <option value="oldest">Oldest to latest</option>
-            <option value="name">Username A–Z</option>
-          </select>
-        </label>
-      </div>
-      <p id="sort-note" class="hint">Dates come from the imported files when available. Undated entries appear last.</p>
-      <ul id="results-list" class="results"></ul>
-      <p id="list-status" class="hint" aria-live="polite">Import lists or try the sample to see results.</p>
-      <button type="button" id="more" class="secondary" hidden>Show more</button>
-    </section>
+        <div class="controls">
+          <label>Search <input id="search" type="search" placeholder="Username" disabled></label>
+          <label>Order
+            <select id="order" disabled>
+              <option value="newest">Latest to oldest</option>
+              <option value="oldest">Oldest to latest</option>
+              <option value="name">Username A–Z</option>
+            </select>
+          </label>
+        </div>
+        <p id="sort-note" class="hint">Dates come from the imported files when available. Undated entries appear last.</p>
+        <ul id="results-list" class="results"></ul>
+        <p id="list-status" class="hint" aria-live="polite">Import lists or try the sample to see results.</p>
+        <button type="button" id="more" class="secondary" hidden>Show more</button>
+      </section>
+      <section class="insights" aria-labelledby="insights-title">
+        <p class="eyebrow">Analytics</p>
+        <h2 id="insights-title">Audience insights</h2>
+        <div class="insight-card">
+          <h3>Follow-back rate</h3>
+          <div id="rate-ring" class="rate-ring" role="img" aria-label="Follow-back rate unavailable">
+            <span id="rate-value" aria-hidden="true">—</span>
+          </div>
+          <p id="rate-caption" class="rate-caption" aria-live="polite">Import lists to calculate your rate.</p>
+        </div>
+      </section>
+    </div>
     <footer>Files are processed on this device. No account login or upload is required.</footer>
   </main>
 </body>

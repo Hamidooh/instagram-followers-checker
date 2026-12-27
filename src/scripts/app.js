@@ -70,6 +70,16 @@
     for (const key of ["followers", "following", "nonfollowers"]) {
       element(key + "-count").textContent = value ? value[key].length.toLocaleString() : "—";
     }
+    const summary = value ? api.followBackSummary(value) : null;
+    const hasRate = summary && summary.percentage !== null;
+    const ring = element("rate-ring");
+    const rate = hasRate ? Math.round(summary.percentage) + "%" : "—";
+    element("rate-value").textContent = rate;
+    ring.style.setProperty("--rate", (hasRate ? summary.percentage : 0) + "%");
+    ring.setAttribute("aria-label", hasRate ? "Follow-back rate " + rate : "Follow-back rate unavailable");
+    element("rate-caption").textContent = hasRate
+      ? summary.mutual.toLocaleString() + " of " + summary.total.toLocaleString() + " following"
+      : value ? "No following accounts to calculate a rate." : "Import lists to calculate your rate.";
     renderList();
   }
 

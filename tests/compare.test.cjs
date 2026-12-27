@@ -58,3 +58,20 @@ test("accepts profile URLs and millisecond timestamps", function () {
     { username: "other", timestamp: null }
   ]);
 });
+
+test("calculates follow-back rate from unique following accounts", function () {
+  const followers = checker.parseList([{ value: "alice" }, { value: "bob" }], "followers");
+  const following = checker.parseList([
+    { value: "alice" }, { value: "bob" }, { value: "carol" }, { value: "dave" }, { value: "ALICE" }
+  ], "following");
+  const summary = checker.followBackSummary(checker.compare([followers], [following]));
+  assert.deepEqual(summary, { total: 4, mutual: 2, percentage: 50 });
+});
+
+test("handles empty following and zero follow-backs", function () {
+  assert.deepEqual(checker.followBackSummary(checker.compare([[]], [[]])),
+    { total: 0, mutual: 0, percentage: null });
+  const following = checker.parseList([{ value: "alice" }], "following");
+  assert.deepEqual(checker.followBackSummary(checker.compare([[]], [following])),
+    { total: 1, mutual: 0, percentage: 0 });
+});

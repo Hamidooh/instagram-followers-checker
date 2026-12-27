@@ -82,7 +82,14 @@
     });
   }
 
-  const api = { parseList: parseList, compare: compare, orderList: orderList };
+  function followBackSummary(result) {
+    const total = result.following.length;
+    const mutual = total - result.nonfollowers.length;
+    const percentage = total ? (mutual / total) * 100 : null;
+    return { total: total, mutual: mutual, percentage: percentage };
+  }
+
+  const api = { parseList: parseList, compare: compare, orderList: orderList, followBackSummary: followBackSummary };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.FollowerCompare = api;
 })(globalThis);
