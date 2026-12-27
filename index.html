@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Instagram Followers Checker</title>
+  <link rel="stylesheet" href="src/styles/main.css">
+  <script src="src/data/compare.js" defer></script>
+  <script src="src/scripts/app.js" defer></script>
+</head>
+<body>
+  <main class="app">
+    <header class="hero">
+      <p class="eyebrow">Instagram · Local checker</p>
+      <h1>Followers &amp; Non-Followers</h1>
+      <p class="subtitle">Compare your own exported lists privately in your browser.</p>
+    </header>
+    <section class="panel" aria-labelledby="import-title">
+      <h2 id="import-title">Import lists</h2>
+      <p>Choose the JSON files from your Instagram data export. Include every followers and following file for accurate counts.</p>
+      <form id="import-form">
+        <div class="inputs">
+          <label class="file-field">Followers files
+            <input id="followers-files" type="file" accept=".json,application/json" multiple required>
+            <small>For example, followers_1.json</small>
+          </label>
+          <label class="file-field">Following files
+            <input id="following-files" type="file" accept=".json,application/json" multiple required>
+            <small>For example, following.json</small>
+          </label>
+        </div>
+        <div class="actions">
+          <button type="submit" id="analyze">Compare lists</button>
+          <button type="button" class="secondary" id="demo">Try sample data</button>
+          <button type="button" class="secondary" id="clear">Clear</button>
+        </div>
+      </form>
+      <p id="status" role="status" aria-live="polite"></p>
+    </section>
+    <section class="panel" aria-labelledby="results-title">
+      <h2 id="results-title">Results</h2>
+      <div class="stats">
+        <div class="stat"><span>Followers</span><strong id="followers-count">—</strong></div>
+        <div class="stat"><span>Following</span><strong id="following-count">—</strong></div>
+        <div class="stat"><span>Non-followers</span><strong id="nonfollowers-count">—</strong></div>
+      </div>
+      <p class="hint">Non-followers are accounts you follow that do not appear in your followers list.</p>
+      <div class="controls">
+        <div class="tabs" aria-label="List to display">
+          <button type="button" id="show-followers" class="secondary" aria-pressed="true">Followers</button>
+          <button type="button" id="show-nonfollowers" class="secondary" aria-pressed="false">Non-followers</button>
+        </div>
+        <label>Search <input id="search" type="search" placeholder="Username" disabled></label>
+        <label>Order
+          <select id="order" disabled>
+            <option value="newest">Latest to oldest</option>
+            <option value="oldest">Oldest to latest</option>
+            <option value="name">Username A–Z</option>
+          </select>
+        </label>
+      </div>
+      <p id="sort-note" class="hint">Dates come from the imported files when available. Undated entries appear last.</p>
+      <ul id="results-list" class="results"></ul>
+      <p id="list-status" class="hint" aria-live="polite">Import lists or try the sample to see results.</p>
+      <button type="button" id="more" class="secondary" hidden>Show more</button>
+    </section>
+    <footer>Files are processed on this device. No account login or upload is required.</footer>
+  </main>
+</body>
+</html>
