@@ -9,7 +9,7 @@ A local browser tool for comparing your own Instagram follower and following exp
    - **Compare followers and following** calculates non-followers from your own Instagram export.
    - **Import followers and non-followers** accepts a non-followers list you already have.
 3. Select all files for each labeled list and select **Compare lists** or **Import lists**.
-4. Use **Username lookup** to open an Instagram profile or check an exact username against imported lists. Search and sort the account lists as needed.
+4. Use **Username lookup** to display a profile preview and its match in imported lists. Search and sort the account lists as needed.
 
 **Try sample data** opens a fictional example. **Clear** removes the displayed results and selected files.
 
@@ -26,7 +26,7 @@ The Overview dashboard includes an Audience insights panel. Its follow-back rate
 - Counts depend on the completeness and freshness of the selected exports. Include every split file and use exports from the same account. The tool cannot verify that an export is complete or that files belong to the same account.
 - The tool does not retrieve restricted lists, connect to Instagram, or provide live account counts.
 
-**Open Instagram profile** opens the entered username on Instagram in a new tab. Instagram determines what information is visible. This action does not import profile data into the checker. Live API data would require a separately configured, authorized Meta integration.
+The preview links to Instagram. Use **Add or edit local details** to enter a display name, bio, counts and photo for the current session. These details are user-entered and are cleared on refresh or closing the page. The checker does not fetch live profile data. Live API data would require a separately configured, authorized Meta integration.
 
 ## Supported input
 
@@ -44,4 +44,4 @@ Keep personal exports outside the project directory.
 - `docs/` — project scope
 - `data/` — optional synthetic fixtures
 
-No installation or external services are required to run the interface. To run the data tests with Node.js, use `node --test tests/compare.test.cjs`.
+No installation or external services are required to run the interface. To run the tests with Node.js, use `node --test tests/compare.test.cjs tests/profile-ui.test.cjs`.

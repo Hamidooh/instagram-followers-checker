@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Followcheck · Instagram Audience Overview</title>
-  <link rel="stylesheet" href="src/styles/main.css?v=3">
-  <script src="src/data/compare.js?v=3" defer></script>
-  <script src="src/scripts/app.js?v=3" defer></script>
+  <link rel="stylesheet" href="src/styles/main.css?v=4">
+  <script src="src/data/compare.js?v=4" defer></script>
+  <script src="src/scripts/app.js?v=4" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -65,18 +65,60 @@
       <p id="status" role="status" aria-live="polite"></p>
     </section>
     <section class="panel lookup-panel" aria-labelledby="lookup-title">
-      <h2 id="lookup-title">Username lookup</h2>
-      <p class="hint">Open an exact username on Instagram, or check it against your imported lists.</p>
-      <form id="lookup-form" class="lookup-form">
-        <label for="lookup-name">Username</label>
-        <div class="lookup-controls">
-          <input id="lookup-name" type="search" placeholder="@username" maxlength="31" autocomplete="off" required>
-          <button id="lookup-submit" type="submit">Open Instagram profile</button>
-          <button id="lookup-local" type="button" class="secondary" disabled>Check imported lists</button>
+      <div class="lookup-layout">
+        <div>
+          <h2 id="lookup-title">Username lookup</h2>
+          <p class="hint">Search for a username to display its profile preview. Live Instagram data is not connected.</p>
+          <form id="lookup-form" class="lookup-form">
+            <label for="lookup-name">Username</label>
+            <div class="lookup-controls">
+              <input id="lookup-name" type="search" placeholder="@username" maxlength="31" autocomplete="off" required>
+              <button id="lookup-submit" type="submit">Search username</button>
+            </div>
+          </form>
+          <p id="lookup-result" class="lookup-result" role="status" aria-live="polite">Search works without importing lists.</p>
         </div>
-      </form>
-      <p id="lookup-result" class="lookup-result" role="status" aria-live="polite">Instagram opens in a new tab. Imported-list checks require local files.</p>
-      <a id="profile-link" class="profile-link" target="_blank" rel="noopener noreferrer" hidden>Open profile on Instagram</a>
+        <div class="profile-preview" aria-label="Profile preview">
+          <p id="profile-empty" class="profile-empty">Profile preview will appear here.</p>
+          <div id="profile-content" hidden>
+            <div class="profile-heading">
+              <div class="profile-avatar">
+                <span id="profile-initial" aria-hidden="true">◎</span>
+                <img id="profile-photo" alt="" hidden>
+              </div>
+              <div class="profile-identity">
+                <h3 id="profile-username"></h3>
+                <p id="profile-display-name" hidden></p>
+                <p id="profile-bio" class="profile-bio" hidden></p>
+              </div>
+            </div>
+            <div class="profile-stats">
+              <div><strong id="profile-posts">—</strong><span>Posts</span></div>
+              <div><strong id="profile-followers">—</strong><span>Followers</span></div>
+              <div><strong id="profile-following">—</strong><span>Following</span></div>
+            </div>
+            <p id="profile-source" class="profile-source"></p>
+            <p id="profile-match" class="profile-source"></p>
+            <a id="profile-link" class="profile-link" target="_blank" rel="noopener noreferrer">Open on Instagram</a>
+            <details id="profile-editor" class="profile-editor">
+              <summary>Add or edit local details</summary>
+              <form id="profile-edit-form" class="profile-edit-form">
+                <label>Display name <input id="edit-name" maxlength="80"></label>
+                <label>Bio <textarea id="edit-bio" maxlength="300" rows="2"></textarea></label>
+                <div class="edit-counts">
+                  <label>Posts <input id="edit-posts" type="number" min="0" max="999999999999" step="1"></label>
+                  <label>Followers <input id="edit-followers" type="number" min="0" max="999999999999" step="1"></label>
+                  <label>Following <input id="edit-following" type="number" min="0" max="999999999999" step="1"></label>
+                </div>
+                <label>Photo <input id="edit-photo" type="file" accept="image/png,image/jpeg,image/webp"></label>
+                <small>Details stay in memory until you refresh or close this page.</small>
+                <button type="submit">Save local details</button>
+                <p id="profile-edit-status" role="status" aria-live="polite"></p>
+              </form>
+            </details>
+          </div>
+        </div>
+      </div>
     </section>
     <div class="dashboard-grid">
       <section class="panel account-panel" aria-labelledby="accounts-title">

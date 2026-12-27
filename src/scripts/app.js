@@ -19,6 +19,8 @@
   let active = "followers";
   let visible = 100;
   let revision = 0;
+  let currentProfile = null;
+  const profileDetails = new Map();
 
   function message(text, error) {
     status.textContent = text;
@@ -76,12 +78,7 @@
     for (const key of ["followers", "following", "nonfollowers"]) {
       element(key + "-count").textContent = value && value[key] ? value[key].length.toLocaleString() : "—";
     }
-    element("lookup-local").disabled = !value;
-    lookupName.value = "";
-    element("profile-link").hidden = true;
-    lookupResult.textContent = value
-      ? "Open a profile on Instagram or check the imported lists."
-      : "Instagram opens in a new tab. Imported-list checks require local files.";
+    if (currentProfile) renderProfile();
     const summary = value ? api.followBackSummary(value) : null;
     const hasRate = summary && summary.percentage !== null;
     const ring = element("rate-ring");
@@ -165,35 +162,86 @@
       showInvalidUsername();
       return;
     }
-    const link = element("profile-link");
-    link.href = "https://www.instagram.com/" + name + "/";
-    link.hidden = false;
-    window.open(link.href, "_blank", "noopener,noreferrer");
-    lookupResult.textContent = "If the profile did not open, use the link below. Instagram controls what is visible.";
+    currentProfile = name;
+    populateProfileEditor();
+    renderProfile();
+    lookupResult.textContent = "Preview displayed for @" + name + ".";
   });
 
   function showInvalidUsername() {
+    currentProfile = null;
+    element("profile-content").hidden = true;
+    element("profile-empty").hidden = false;
     lookupResult.textContent = "Enter a valid Instagram username (up to 30 letters, numbers, periods or underscores).";
   }
 
-  element("lookup-local").addEventListener("click", function () {
-    if (!results) return;
-    const match = api.lookupUsername(results, lookupName.value);
-    if (!match.valid) {
-      showInvalidUsername();
-    } else if (match.follower) {
-      lookupResult.textContent = "@" + match.username + " is in your followers list.";
-    } else if (match.nonfollower) {
-      lookupResult.textContent = "@" + match.username + " is in your non-followers list.";
-    } else {
-      lookupResult.textContent = "@" + match.username + " was not found in the imported lists.";
+  function renderProfile() {
+    const details = profileDetails.get(currentProfile);
+    element("profile-empty").hidden = true;
+    element("profile-content").hidden = false;
+    element("profile-username").textContent = "@" + currentProfile;
+    element("profile-display-name").textContent = details && details.name ? details.name : "";
+    element("profile-display-name").hidden = !(details && details.name);
+    element("profile-bio").textContent = details && details.bio ? details.bio : "";
+    element("profile-bio").hidden = !(details && details.bio);
+    const photo = element("profile-photo");
+    const photoUrl = details && details.photoUrl;
+    photo.hidden = !photoUrl;
+    element("profile-initial").hidden = Boolean(photoUrl);
+    element("profile-initial").textContent = currentProfile.charAt(0).toUpperCase();
+    if (photoUrl) photo.src = photoUrl;
+    else photo.removeAttribute("src");
+    for (const field of ["posts", "followers", "following"]) {
+      element("profile-" + field).textContent = details && details[field] !== null
+        ? details[field].toLocaleString() : "—";
     }
-  });
-  lookupName.addEventListener("input", function () {
-    element("profile-link").hidden = true;
-    lookupResult.textContent = results
-      ? "Open a profile on Instagram or check the imported lists."
-      : "Instagram opens in a new tab. Imported-list checks require local files.";
+    element("profile-source").textContent = details
+      ? "Locally entered details · this session"
+      : "Profile details are unavailable. Add local details or view the profile on Instagram.";
+    const match = results ? api.lookupUsername(results, currentProfile) : null;
+    element("profile-match").textContent = !match ? "Import lists to check your relationship."
+      : match.follower ? "In your followers list."
+      : match.nonfollower ? "In your non-followers list."
+      : "Not found in your imported lists.";
+    element("profile-link").href = "https://www.instagram.com/" + currentProfile + "/";
+  }
+
+  function populateProfileEditor() {
+    const details = profileDetails.get(currentProfile);
+    for (const field of ["name", "bio", "posts", "followers", "following"]) {
+      element("edit-" + field).value = details && details[field] !== null ? details[field] : "";
+    }
+    element("edit-photo").value = "";
+    element("profile-edit-status").textContent = "";
+    element("profile-editor").open = false;
+  }
+
+  element("profile-edit-form").addEventListener("submit", function (event) {
+    event.preventDefault();
+    if (!currentProfile) return;
+    const previous = profileDetails.get(currentProfile);
+    const file = element("edit-photo").files[0];
+    if (file && (!["image/png", "image/jpeg", "image/webp"].includes(file.type) || file.size > 3 * 1024 * 1024)) {
+      element("profile-edit-status").textContent = "Choose a PNG, JPEG or WebP image up to 3 MB.";
+      return;
+    }
+    const details = {
+      name: element("edit-name").value.trim(),
+      bio: element("edit-bio").value.trim(),
+      photoUrl: previous ? previous.photoUrl : null
+    };
+    for (const field of ["posts", "followers", "following"]) {
+      const value = element("edit-" + field).value;
+      details[field] = value === "" ? null : Number(value);
+    }
+    if (file) {
+      if (details.photoUrl) URL.revokeObjectURL(details.photoUrl);
+      details.photoUrl = URL.createObjectURL(file);
+    }
+    profileDetails.set(currentProfile, details);
+    element("edit-photo").value = "";
+    element("profile-edit-status").textContent = "Local details saved for this session.";
+    renderProfile();
   });
 
   element("clear").addEventListener("click", function () {
