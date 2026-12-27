@@ -100,3 +100,10 @@ test("looks up exact usernames across imported lists", function () {
     { username: "alice", timestamp: null }, { username: "bob", timestamp: null }
   ]);
 });
+
+test("normalizes usernames for Instagram profile links", function () {
+  assert.equal(checker.normalizeUsername(" @Some.User "), "some.user");
+  assert.equal(checker.normalizeUsername(".."), null);
+  assert.equal(checker.normalizeUsername("alice/path"), null);
+  assert.equal(checker.normalizeUsername(""), null);
+});

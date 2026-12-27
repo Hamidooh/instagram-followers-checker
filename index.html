@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Followcheck · Instagram Audience Overview</title>
-  <link rel="stylesheet" href="src/styles/main.css?v=2">
-  <script src="src/data/compare.js?v=2" defer></script>
-  <script src="src/scripts/app.js?v=2" defer></script>
+  <link rel="stylesheet" href="src/styles/main.css?v=3">
+  <script src="src/data/compare.js?v=3" defer></script>
+  <script src="src/scripts/app.js?v=3" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -66,15 +66,17 @@
     </section>
     <section class="panel lookup-panel" aria-labelledby="lookup-title">
       <h2 id="lookup-title">Username lookup</h2>
-      <p class="hint">Check an exact username against your imported lists.</p>
+      <p class="hint">Open an exact username on Instagram, or check it against your imported lists.</p>
       <form id="lookup-form" class="lookup-form">
         <label for="lookup-name">Username</label>
         <div class="lookup-controls">
-          <input id="lookup-name" type="search" placeholder="@username" maxlength="31" autocomplete="off" disabled>
-          <button id="lookup-submit" type="submit" disabled>Search username</button>
+          <input id="lookup-name" type="search" placeholder="@username" maxlength="31" autocomplete="off" required>
+          <button id="lookup-submit" type="submit">Open Instagram profile</button>
+          <button id="lookup-local" type="button" class="secondary" disabled>Check imported lists</button>
         </div>
       </form>
-      <p id="lookup-result" class="lookup-result" role="status" aria-live="polite">Import lists to enable lookup.</p>
+      <p id="lookup-result" class="lookup-result" role="status" aria-live="polite">Instagram opens in a new tab. Imported-list checks require local files.</p>
+      <a id="profile-link" class="profile-link" target="_blank" rel="noopener noreferrer" hidden>Open profile on Instagram</a>
     </section>
     <div class="dashboard-grid">
       <section class="panel account-panel" aria-labelledby="accounts-title">

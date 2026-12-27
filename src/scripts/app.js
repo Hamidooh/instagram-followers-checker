@@ -76,9 +76,12 @@
     for (const key of ["followers", "following", "nonfollowers"]) {
       element(key + "-count").textContent = value && value[key] ? value[key].length.toLocaleString() : "—";
     }
-    lookupName.disabled = element("lookup-submit").disabled = !value;
+    element("lookup-local").disabled = !value;
     lookupName.value = "";
-    lookupResult.textContent = value ? "Enter a username to search the imported lists." : "Import lists to enable lookup.";
+    element("profile-link").hidden = true;
+    lookupResult.textContent = value
+      ? "Open a profile on Instagram or check the imported lists."
+      : "Instagram opens in a new tab. Imported-list checks require local files.";
     const summary = value ? api.followBackSummary(value) : null;
     const hasRate = summary && summary.percentage !== null;
     const ring = element("rate-ring");
@@ -157,10 +160,27 @@
 
   lookupForm.addEventListener("submit", function (event) {
     event.preventDefault();
+    const name = api.normalizeUsername(lookupName.value);
+    if (!name) {
+      showInvalidUsername();
+      return;
+    }
+    const link = element("profile-link");
+    link.href = "https://www.instagram.com/" + name + "/";
+    link.hidden = false;
+    window.open(link.href, "_blank", "noopener,noreferrer");
+    lookupResult.textContent = "If the profile did not open, use the link below. Instagram controls what is visible.";
+  });
+
+  function showInvalidUsername() {
+    lookupResult.textContent = "Enter a valid Instagram username (up to 30 letters, numbers, periods or underscores).";
+  }
+
+  element("lookup-local").addEventListener("click", function () {
     if (!results) return;
     const match = api.lookupUsername(results, lookupName.value);
     if (!match.valid) {
-      lookupResult.textContent = "Enter a valid Instagram username (up to 30 letters, numbers, periods or underscores).";
+      showInvalidUsername();
     } else if (match.follower) {
       lookupResult.textContent = "@" + match.username + " is in your followers list.";
     } else if (match.nonfollower) {
@@ -170,7 +190,10 @@
     }
   });
   lookupName.addEventListener("input", function () {
-    lookupResult.textContent = "Enter a username to search the imported lists.";
+    element("profile-link").hidden = true;
+    lookupResult.textContent = results
+      ? "Open a profile on Instagram or check the imported lists."
+      : "Instagram opens in a new tab. Imported-list checks require local files.";
   });
 
   element("clear").addEventListener("click", function () {

@@ -47,6 +47,7 @@ h3 { font-size: 1.1rem; letter-spacing: -.02em; }
 .lookup-controls { display: flex; gap: .65rem; flex-wrap: wrap; }
 .lookup-controls input { flex: 1 1 12rem; }
 .lookup-result { margin-top: .75rem; color: var(--muted); font-size: .9rem; overflow-wrap: anywhere; }
+.profile-link { color: var(--purple); font-weight: 650; font-size: .9rem; }
 .file-field { display: grid; gap: .4rem; padding: .85rem; border: 1px solid var(--line); border-radius: .75rem; font-weight: 650; min-width: 0; }
 small { font-weight: 400; }
 input, select, button { font: inherit; }

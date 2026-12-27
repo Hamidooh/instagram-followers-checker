@@ -9,7 +9,7 @@ A local browser tool for comparing your own Instagram follower and following exp
    - **Compare followers and following** calculates non-followers from your own Instagram export.
    - **Import followers and non-followers** accepts a non-followers list you already have.
 3. Select all files for each labeled list and select **Compare lists** or **Import lists**.
-4. Use **Username lookup** to check an exact username, or search and sort the account lists.
+4. Use **Username lookup** to open an Instagram profile or check an exact username against imported lists. Search and sort the account lists as needed.
 
 **Try sample data** opens a fictional example. **Clear** removes the displayed results and selected files.
 
@@ -22,9 +22,11 @@ The Overview dashboard includes an Audience insights panel. Its follow-back rate
 - The following count and follow-back rate are unavailable when importing a direct non-followers list. The rate is also unavailable when the following list is empty.
 - Latest and oldest use timestamps included in the files. In comparison mode, non-follower timestamps come from the following list. Entries without timestamps appear last.
 - Direct imports reject accounts appearing in both followers and non-followers.
-- Username lookup checks the imported lists only. A missing username may appear in a newer or more complete export.
+- **Check imported lists** searches local files only. A missing username may appear in a newer or more complete export.
 - Counts depend on the completeness and freshness of the selected exports. Include every split file and use exports from the same account. The tool cannot verify that an export is complete or that files belong to the same account.
 - The tool does not retrieve restricted lists, connect to Instagram, or provide live account counts.
+
+**Open Instagram profile** opens the entered username on Instagram in a new tab. Instagram determines what information is visible. This action does not import profile data into the checker. Live API data would require a separately configured, authorized Meta integration.
 
 ## Supported input
 

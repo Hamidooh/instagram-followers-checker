@@ -99,9 +99,14 @@
     return { followers: followers, following: null, nonfollowers: nonfollowers };
   }
 
-  function lookupUsername(result, input) {
+  function normalizeUsername(input) {
     const name = typeof input === "string" ? input.trim().replace(/^@/, "").toLowerCase() : "";
-    if (!usernamePattern.test(name)) return { valid: false };
+    return usernamePattern.test(name) && name !== "." && name !== ".." ? name : null;
+  }
+
+  function lookupUsername(result, input) {
+    const name = normalizeUsername(input);
+    if (!name) return { valid: false };
     return {
       valid: true,
       username: name,
@@ -131,7 +136,7 @@
 
   const api = {
     parseList: parseList, parseTextList: parseTextList, compare: compare,
-    importDirect: importDirect, lookupUsername: lookupUsername,
+    importDirect: importDirect, normalizeUsername: normalizeUsername, lookupUsername: lookupUsername,
     orderList: orderList, followBackSummary: followBackSummary
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
