@@ -5,7 +5,11 @@
   const element = function (id) { return document.getElementById(id); };
   const form = element("import-form");
   const followerFiles = element("followers-files");
-  const followingFiles = element("following-files");
+  const comparisonFiles = element("comparison-files");
+  const mode = element("import-mode");
+  const lookupForm = element("lookup-form");
+  const lookupName = element("lookup-name");
+  const lookupResult = element("lookup-result");
   const status = element("status");
   const search = element("search");
   const order = element("order");
@@ -59,7 +63,9 @@
     element("list-status").textContent = ordered.length
       ? "Showing " + Math.min(visible, ordered.length) + " of " + ordered.length + " matching accounts."
       : "No matching accounts.";
-    element("sort-note").textContent = active === "followers"
+    element("sort-note").textContent = active === "nonfollowers" && !results.following
+      ? "Order uses timestamps in your non-followers files when available. Undated entries appear last."
+      : active === "followers"
       ? "Order uses follower timestamps in the files when available. Undated entries appear last."
       : "Order uses the time you followed each account when available. Undated entries appear last.";
   }
@@ -68,8 +74,11 @@
     results = value;
     visible = 100;
     for (const key of ["followers", "following", "nonfollowers"]) {
-      element(key + "-count").textContent = value ? value[key].length.toLocaleString() : "—";
+      element(key + "-count").textContent = value && value[key] ? value[key].length.toLocaleString() : "—";
     }
+    lookupName.disabled = element("lookup-submit").disabled = !value;
+    lookupName.value = "";
+    lookupResult.textContent = value ? "Enter a username to search the imported lists." : "Import lists to enable lookup.";
     const summary = value ? api.followBackSummary(value) : null;
     const hasRate = summary && summary.percentage !== null;
     const ring = element("rate-ring");
@@ -79,6 +88,7 @@
     ring.setAttribute("aria-label", hasRate ? "Follow-back rate " + rate : "Follow-back rate unavailable");
     element("rate-caption").textContent = hasRate
       ? summary.mutual.toLocaleString() + " of " + summary.total.toLocaleString() + " following"
+      : value && !value.following ? "A following list is needed to calculate the rate."
       : value ? "No following accounts to calculate a rate." : "Import lists to calculate your rate.";
     renderList();
   }
@@ -96,6 +106,7 @@
     return Promise.all(Array.from(files, async function (file) {
       try {
         const content = (await file.text()).replace(/^\uFEFF/, "");
+        if (/\.txt$/i.test(file.name)) return api.parseTextList(content);
         return api.parseList(JSON.parse(content), role);
       } catch (error) {
         throw new Error(file.name + ": " + error.message);
@@ -112,11 +123,13 @@
     try {
       const lists = await Promise.all([
         readFiles(followerFiles.files, "followers"),
-        readFiles(followingFiles.files, "following")
+        readFiles(comparisonFiles.files, mode.value === "direct" ? "nonfollowers" : "following")
       ]);
       if (current !== revision) return;
-      setResults(api.compare(lists[0], lists[1]));
-      message("Comparison complete. Counts are based on the selected files.", false);
+      setResults(mode.value === "direct"
+        ? api.importDirect(lists[0], lists[1])
+        : api.compare(lists[0], lists[1]));
+      message(mode.value === "direct" ? "Lists imported." : "Comparison complete. Counts are based on the selected files.", false);
     } catch (error) {
       if (current === revision) message(error.message, true);
     } finally {
@@ -125,9 +138,44 @@
   });
 
   followerFiles.addEventListener("change", invalidate);
-  followingFiles.addEventListener("change", invalidate);
+  comparisonFiles.addEventListener("change", invalidate);
+
+  function syncMode() {
+    element("comparison-label").textContent = mode.value === "direct" ? "Non-followers files" : "Following files";
+    element("analyze").textContent = mode.value === "direct" ? "Import lists" : "Compare lists";
+    element("mode-hint").textContent = mode.value === "direct"
+      ? "Load your own non-followers list. The following count and follow-back rate will be unavailable."
+      : "Compare your followers and following lists to calculate non-followers.";
+  }
+
+  mode.addEventListener("change", function () {
+    followerFiles.value = "";
+    comparisonFiles.value = "";
+    syncMode();
+    invalidate();
+  });
+
+  lookupForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+    if (!results) return;
+    const match = api.lookupUsername(results, lookupName.value);
+    if (!match.valid) {
+      lookupResult.textContent = "Enter a valid Instagram username (up to 30 letters, numbers, periods or underscores).";
+    } else if (match.follower) {
+      lookupResult.textContent = "@" + match.username + " is in your followers list.";
+    } else if (match.nonfollower) {
+      lookupResult.textContent = "@" + match.username + " is in your non-followers list.";
+    } else {
+      lookupResult.textContent = "@" + match.username + " was not found in the imported lists.";
+    }
+  });
+  lookupName.addEventListener("input", function () {
+    lookupResult.textContent = "Enter a username to search the imported lists.";
+  });
+
   element("clear").addEventListener("click", function () {
     form.reset();
+    syncMode();
     active = "followers";
     order.value = "newest";
     invalidate();
@@ -135,6 +183,7 @@
   });
   element("demo").addEventListener("click", function () {
     form.reset();
+    syncMode();
     invalidate();
     active = "followers";
     order.value = "newest";
@@ -162,5 +211,6 @@
   search.addEventListener("input", function () { visible = 100; renderList(); });
   order.addEventListener("change", function () { visible = 100; renderList(); });
   more.addEventListener("click", function () { visible += 100; renderList(); });
+  syncMode();
   renderList();
 })();

@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Followcheck · Instagram Audience Overview</title>
-  <link rel="stylesheet" href="src/styles/main.css">
-  <script src="src/data/compare.js" defer></script>
-  <script src="src/scripts/app.js" defer></script>
+  <link rel="stylesheet" href="src/styles/main.css?v=2">
+  <script src="src/data/compare.js?v=2" defer></script>
+  <script src="src/scripts/app.js?v=2" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -37,16 +37,23 @@
     </section>
     <section class="panel import-panel" aria-labelledby="import-title">
       <h2 id="import-title">Import lists</h2>
-      <p class="hint">Select all follower and following JSON files from your Instagram export.</p>
+      <p class="hint">Choose how to load your lists. JSON and plain-text files are processed locally.</p>
       <form id="import-form">
+        <label class="mode-field">Import mode
+          <select id="import-mode">
+            <option value="compare">Compare followers and following</option>
+            <option value="direct">Import followers and non-followers</option>
+          </select>
+        </label>
+        <p id="mode-hint" class="hint">Compare your followers and following lists to calculate non-followers.</p>
         <div class="inputs">
           <label class="file-field">Followers files
-            <input id="followers-files" type="file" accept=".json,application/json" multiple required>
-            <small>For example, followers_1.json</small>
+            <input id="followers-files" type="file" accept=".json,.txt,application/json,text/plain" multiple required>
+            <small>JSON or one username per line in a TXT file</small>
           </label>
-          <label class="file-field">Following files
-            <input id="following-files" type="file" accept=".json,application/json" multiple required>
-            <small>For example, following.json</small>
+          <label class="file-field"><span id="comparison-label">Following files</span>
+            <input id="comparison-files" type="file" accept=".json,.txt,application/json,text/plain" multiple required>
+            <small id="comparison-hint">JSON or one username per line in a TXT file</small>
           </label>
         </div>
         <div class="actions">
@@ -56,6 +63,18 @@
         </div>
       </form>
       <p id="status" role="status" aria-live="polite"></p>
+    </section>
+    <section class="panel lookup-panel" aria-labelledby="lookup-title">
+      <h2 id="lookup-title">Username lookup</h2>
+      <p class="hint">Check an exact username against your imported lists.</p>
+      <form id="lookup-form" class="lookup-form">
+        <label for="lookup-name">Username</label>
+        <div class="lookup-controls">
+          <input id="lookup-name" type="search" placeholder="@username" maxlength="31" autocomplete="off" disabled>
+          <button id="lookup-submit" type="submit" disabled>Search username</button>
+        </div>
+      </form>
+      <p id="lookup-result" class="lookup-result" role="status" aria-live="polite">Import lists to enable lookup.</p>
     </section>
     <div class="dashboard-grid">
       <section class="panel account-panel" aria-labelledby="accounts-title">
@@ -92,7 +111,7 @@
         </div>
       </section>
     </div>
-    <footer>Files are processed on this device. No account login or upload is required.</footer>
+    <footer>Files are processed on this device. No Instagram login is required.</footer>
   </main>
 </body>
 </html>

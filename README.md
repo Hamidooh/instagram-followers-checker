@@ -4,10 +4,12 @@ A local browser tool for comparing your own Instagram follower and following exp
 
 ## Use
 
-1. Open `index.html` in a modern browser.
-2. Obtain your own Instagram information export in JSON format through Instagram's account settings.
-3. Select all follower JSON files under Followers and all following JSON files under Following.
-4. Select **Compare lists**. Switch between lists, search usernames, or change the order.
+1. Open `index.html` in a modern browser or visit the GitHub Pages site.
+2. Choose an import mode.
+   - **Compare followers and following** calculates non-followers from your own Instagram export.
+   - **Import followers and non-followers** accepts a non-followers list you already have.
+3. Select all files for each labeled list and select **Compare lists** or **Import lists**.
+4. Use **Username lookup** to check an exact username, or search and sort the account lists.
 
 **Try sample data** opens a fictional example. **Clear** removes the displayed results and selected files.
 
@@ -17,14 +19,16 @@ The Overview dashboard includes an Audience insights panel. Its follow-back rate
 
 - Followers and Following count unique usernames, ignoring case.
 - Non-followers are accounts in Following that are absent from Followers.
-- The follow-back rate is unavailable when the following list is empty.
-- Latest and oldest use timestamps included in the files. For non-followers, this is the timestamp from the following list. Entries without timestamps appear last.
+- The following count and follow-back rate are unavailable when importing a direct non-followers list. The rate is also unavailable when the following list is empty.
+- Latest and oldest use timestamps included in the files. In comparison mode, non-follower timestamps come from the following list. Entries without timestamps appear last.
+- Direct imports reject accounts appearing in both followers and non-followers.
+- Username lookup checks the imported lists only. A missing username may appear in a newer or more complete export.
 - Counts depend on the completeness and freshness of the selected exports. Include every split file and use exports from the same account. The tool cannot verify that an export is complete or that files belong to the same account.
 - The tool does not retrieve restricted lists, connect to Instagram, or provide live account counts.
 
 ## Supported input
 
-The importer accepts JSON arrays of entries with `string_list_data` containing a username `value`, profile `href`, and optional numeric `timestamp`. It also accepts arrays of objects with `username` or `value` and optional `timestamp`. Wrapped lists using `relationships_followers` or `relationships_following` are supported in the corresponding field. Timestamps may be Unix seconds or milliseconds. Select each file in the correct field, since unwrapped arrays cannot be reliably identified by type.
+The importer accepts TXT files with one username per line, JSON arrays of usernames, or JSON arrays of entries with `string_list_data` containing a username `value`, profile `href`, and optional numeric `timestamp`. It also accepts arrays of objects with `username` or `value` and optional `timestamp`. Wrapped lists using `relationships_followers`, `relationships_following`, or `relationships_nonfollowers` are supported in the corresponding field. Timestamps may be Unix seconds or milliseconds. TXT files have no timestamps. Select each file in the correct field, since unwrapped arrays cannot be reliably identified by type.
 
 Keep personal exports outside the project directory.
 

@@ -75,3 +75,28 @@ test("handles empty following and zero follow-backs", function () {
   assert.deepEqual(checker.followBackSummary(checker.compare([[]], [following])),
     { total: 1, mutual: 0, percentage: 0 });
 });
+
+test("imports direct lists without inventing following totals", function () {
+  const followers = checker.parseTextList("@Alice\nBob\n");
+  const nonfollowers = checker.parseList({ relationships_nonfollowers: [{ value: "Carol" }] }, "nonfollowers");
+  const result = checker.importDirect([followers], [nonfollowers]);
+  assert.equal(result.followers.length, 2);
+  assert.equal(result.nonfollowers[0].username, "carol");
+  assert.equal(result.following, null);
+  assert.deepEqual(checker.followBackSummary(result), { total: null, mutual: null, percentage: null });
+  assert.throws(function () { checker.importDirect([followers], [checker.parseTextList("ALICE")]); }, /both lists/);
+  assert.throws(function () { checker.parseTextList("alice\nnot a username"); }, /line 2/);
+});
+
+test("looks up exact usernames across imported lists", function () {
+  const result = checker.importDirect([checker.parseTextList("Alice")], [checker.parseTextList("Bob")]);
+  assert.deepEqual(checker.lookupUsername(result, " @ALICE "), {
+    valid: true, username: "alice", follower: true, nonfollower: false
+  });
+  assert.equal(checker.lookupUsername(result, "bob").nonfollower, true);
+  assert.equal(checker.lookupUsername(result, "ali").follower, false);
+  assert.equal(checker.lookupUsername(result, "invalid name").valid, false);
+  assert.deepEqual(checker.parseList(["@Alice", "Bob"], "nonfollowers"), [
+    { username: "alice", timestamp: null }, { username: "bob", timestamp: null }
+  ]);
+});

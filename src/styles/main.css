@@ -39,6 +39,14 @@ h3 { font-size: 1.1rem; letter-spacing: -.02em; }
 .hint, small, footer { color: var(--muted); font-size: .875rem; }
 .hint { margin: .5rem 0 1rem; }
 .inputs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
+.mode-field { display: grid; gap: .3rem; max-width: 26rem; font-size: .9rem; font-weight: 650; }
+.mode-field select { width: 100%; }
+.lookup-panel { margin-bottom: 1.25rem; }
+.lookup-form { display: grid; gap: .35rem; max-width: 36rem; }
+.lookup-form label { color: var(--muted); font-size: .85rem; }
+.lookup-controls { display: flex; gap: .65rem; flex-wrap: wrap; }
+.lookup-controls input { flex: 1 1 12rem; }
+.lookup-result { margin-top: .75rem; color: var(--muted); font-size: .9rem; overflow-wrap: anywhere; }
 .file-field { display: grid; gap: .4rem; padding: .85rem; border: 1px solid var(--line); border-radius: .75rem; font-weight: 650; min-width: 0; }
 small { font-weight: 400; }
 input, select, button { font: inherit; }

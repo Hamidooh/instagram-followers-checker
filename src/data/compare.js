@@ -29,15 +29,20 @@
   }
 
   function parseList(json, role) {
-    if (!["followers", "following"].includes(role)) throw new Error("Unknown list type.");
+    if (!["followers", "following", "nonfollowers"].includes(role)) throw new Error("Unknown list type.");
     let records = json;
     if (!Array.isArray(records) && records && typeof records === "object") {
-      const key = role === "followers" ? "relationships_followers" : "relationships_following";
+      const key = "relationships_" + role;
       records = records[key];
     }
     if (!Array.isArray(records)) throw new Error("Expected a " + role + " JSON list.");
 
     return records.map(function (record, index) {
+      if (typeof record === "string") {
+        const username = usernameFrom(record.trim().replace(/^@/, ""));
+        if (!username) throw new Error("No valid username at position " + (index + 1) + ".");
+        return { username: username, timestamp: null };
+      }
       if (!record || typeof record !== "object" || Array.isArray(record)) {
         throw new Error("Invalid entry at position " + (index + 1) + ".");
       }
@@ -48,6 +53,19 @@
       if (!username) throw new Error("No valid username at position " + (index + 1) + ".");
       return { username: username, timestamp: timestampFrom(details.timestamp) };
     });
+  }
+
+  function parseTextList(text) {
+    const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/);
+    const entries = [];
+    lines.forEach(function (line, index) {
+      const value = line.trim();
+      if (!value) return;
+      const username = usernameFrom(value.replace(/^@/, ""));
+      if (!username) throw new Error("Invalid username on line " + (index + 1) + ".");
+      entries.push({ username: username, timestamp: null });
+    });
+    return entries;
   }
 
   function mergeLists(lists) {
@@ -71,6 +89,27 @@
     return { followers: followers, following: following, nonfollowers: nonfollowers };
   }
 
+  function importDirect(followerLists, nonfollowerLists) {
+    const followers = mergeLists(followerLists);
+    const nonfollowers = mergeLists(nonfollowerLists);
+    const followerNames = new Set(followers.map(function (item) { return item.username; }));
+    if (nonfollowers.some(function (item) { return followerNames.has(item.username); })) {
+      throw new Error("An account appears in both lists. Remove overlaps or compare followers and following instead.");
+    }
+    return { followers: followers, following: null, nonfollowers: nonfollowers };
+  }
+
+  function lookupUsername(result, input) {
+    const name = typeof input === "string" ? input.trim().replace(/^@/, "").toLowerCase() : "";
+    if (!usernamePattern.test(name)) return { valid: false };
+    return {
+      valid: true,
+      username: name,
+      follower: result.followers.some(function (item) { return item.username === name; }),
+      nonfollower: result.nonfollowers.some(function (item) { return item.username === name; })
+    };
+  }
+
   function orderList(list, order) {
     return list.slice().sort(function (a, b) {
       const byName = a.username.localeCompare(b.username, "en");
@@ -83,13 +122,18 @@
   }
 
   function followBackSummary(result) {
+    if (!result.following) return { total: null, mutual: null, percentage: null };
     const total = result.following.length;
     const mutual = total - result.nonfollowers.length;
     const percentage = total ? (mutual / total) * 100 : null;
     return { total: total, mutual: mutual, percentage: percentage };
   }
 
-  const api = { parseList: parseList, compare: compare, orderList: orderList, followBackSummary: followBackSummary };
+  const api = {
+    parseList: parseList, parseTextList: parseTextList, compare: compare,
+    importDirect: importDirect, lookupUsername: lookupUsername,
+    orderList: orderList, followBackSummary: followBackSummary
+  };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.FollowerCompare = api;
 })(globalThis);
